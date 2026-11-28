@@ -3,7 +3,7 @@ using Labyrinth.Tiles;
 
 namespace Labyrinth {
 
-    public class Explorer(ICrawler crawler) {
+    public class Explorer(ICrawler crawler, Random? random = null) {
 
         public void GetOut(int maxNumberOfMovement) {
             int nbMovement = 0;
@@ -29,6 +29,6 @@ namespace Labyrinth {
             }
         }
 
-        private readonly Random random_ = new Random();
+        private readonly Random random_ = random ?? new Random();
     }
 }
