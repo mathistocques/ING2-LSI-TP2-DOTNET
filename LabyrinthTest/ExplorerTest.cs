@@ -18,6 +18,14 @@ public class ExplorerTest
     private static ICrawler NewCrawler(string map) =>
         new Labyrinth.Labyrinth(new AsciiParser(map)).NewCrawler();
 
+    private static (List<CrawlingEventArgs> Positions, List<CrawlingEventArgs> Directions) Record(Explorer explorer)
+    {
+        var (positions, directions) = (new List<CrawlingEventArgs>(), new List<CrawlingEventArgs>());
+        explorer.PositionChanged += (_, e) => positions.Add(e);
+        explorer.DirectionChanged += (_, e) => directions.Add(e);
+        return (positions, directions);
+    }
+
     [Test]
     public void GetOutDoesNothingWhenAlreadyFacingOutside()
     {
@@ -41,13 +49,16 @@ public class ExplorerTest
             |x|
             +-+
             """);
-        var rnd = new FakeRandom(1);
+        var explorer = new Explorer(crawler, new FakeRandom(1));
+        var (positions, directions) = Record(explorer);
 
-        new Explorer(crawler, rnd).GetOut(3);
+        explorer.GetOut(3);
 
         using var all = Assert.EnterMultipleScope();
-        Assert.That(rnd.Calls, Is.EqualTo(3));
-        Assert.That(crawler.Direction, Is.EqualTo(Direction.East));
+        Assert.That(positions, Is.Empty);
+        Assert.That(directions.Select(e => e.Direction),
+            Is.EqualTo(new[] { Direction.West, Direction.South, Direction.East }));
+        Assert.That(directions.Select(e => (e.X, e.Y)), Is.All.EqualTo((1, 1)));
     }
 
     [Test]
@@ -59,11 +70,14 @@ public class ExplorerTest
             +-+
             """);
 
-        new Explorer(crawler, new FakeRandom(0)).GetOut(1);
+        var explorer = new Explorer(crawler, new FakeRandom(0));
+        var (positions, directions) = Record(explorer);
+
+        explorer.GetOut(1);
 
         using var all = Assert.EnterMultipleScope();
-        Assert.That(crawler.X, Is.EqualTo(1));
-        Assert.That(crawler.Y, Is.EqualTo(1));
+        Assert.That(positions, Is.Empty);
+        Assert.That(directions, Is.Empty);
     }
 
     [Test]
@@ -75,13 +89,15 @@ public class ExplorerTest
             |x|
             +-+
             """);
-        var rnd = new FakeRandom(0);
+        var explorer = new Explorer(crawler, new FakeRandom(0));
+        var (positions, directions) = Record(explorer);
 
-        new Explorer(crawler, rnd).GetOut(10);
+        explorer.GetOut(10);
 
         using var all = Assert.EnterMultipleScope();
-        Assert.That(rnd.Calls, Is.EqualTo(2));
-        Assert.That(crawler.Y, Is.Zero);
+        Assert.That(positions.Select(e => (e.X, e.Y)), Is.EqualTo(new[] { (1, 1), (1, 0) }));
+        Assert.That(positions.Select(e => e.Direction), Is.All.EqualTo(Direction.North));
+        Assert.That(directions, Is.Empty);
         Assert.That(crawler.FacingTile, Is.TypeOf<Outside>());
     }
 }
