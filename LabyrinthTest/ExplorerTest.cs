@@ -12,7 +12,7 @@ public class ExplorerTest
     {
         public int Calls { get; private set; }
 
-        public override int Next(int maxValue) => values[Calls++ % values.Length];
+        public override int Next(int maxValue) => values[Calls++ % values.Length] % maxValue;
     }
 
     private static ICrawler NewCrawler(string map) =>
@@ -49,7 +49,7 @@ public class ExplorerTest
             |x|
             +-+
             """);
-        var explorer = new Explorer(crawler, new FakeRandom(1));
+        var explorer = new Explorer(crawler, new FakeRandom(0));
         var (positions, directions) = Record(explorer);
 
         explorer.GetOut(3);
@@ -70,14 +70,14 @@ public class ExplorerTest
             +-+
             """);
 
-        var explorer = new Explorer(crawler, new FakeRandom(0));
+        var explorer = new Explorer(crawler, new FakeRandom(2));
         var (positions, directions) = Record(explorer);
 
         explorer.GetOut(1);
 
         using var all = Assert.EnterMultipleScope();
         Assert.That(positions, Is.Empty);
-        Assert.That(directions, Is.Empty);
+        Assert.That(directions.Select(e => e.Direction), Is.EqualTo(new[] { Direction.West }));
     }
 
     [Test]
@@ -89,7 +89,7 @@ public class ExplorerTest
             |x|
             +-+
             """);
-        var explorer = new Explorer(crawler, new FakeRandom(0));
+        var explorer = new Explorer(crawler, new FakeRandom(2));
         var (positions, directions) = Record(explorer);
 
         explorer.GetOut(10);
