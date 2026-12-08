@@ -1,4 +1,5 @@
 using Labyrinth.Crawl;
+using Labyrinth.Items;
 using Labyrinth.Tiles;
 
 namespace Labyrinth {
@@ -8,12 +9,16 @@ namespace Labyrinth {
         public event EventHandler<CrawlingEventArgs>? PositionChanged;
 
         public event EventHandler<CrawlingEventArgs>? DirectionChanged;
+        public Inventory Inventory => inventory_;
 
         public void GetOut(int maxNumberOfMovement) {
             for (int movement = 0; movement < maxNumberOfMovement; movement++) {
                 var facingTile = crawler.FacingTile;
                 if (facingTile is Outside) {
                     return;
+                }
+                if (facingTile is Door { IsLocked: true } door) {
+                    TryToOpen(door);
                 }
 
                 switch (random_.Next(facingTile.IsTraversable ? 3 : 2)) {
@@ -26,16 +31,28 @@ namespace Labyrinth {
                         DirectionChanged?.Invoke(this, CurrentState());
                         break;
                     case 2:
-                        crawler.Walk();
+                        var tileInventory = crawler.Walk();
+                        if (facingTile is Room) {
+                            Collect(tileInventory);
+                        }
                         PositionChanged?.Invoke(this, CurrentState());
                         break;
                 }
             }
         }
 
+        private void Collect(Inventory tileInventory) {
+            while (tileInventory.HasItems) {
+                inventory_.MoveItemFrom(tileInventory);
+            }
+        }
+
+        private void TryToOpen(Door door) => Enumerable.Range(0, inventory_.Items.Count()).Any(_ => door.Open(inventory_));
+
         private CrawlingEventArgs CurrentState() =>
             new(crawler.X, crawler.Y, (Direction)crawler.Direction.Clone());
 
         private readonly Random random_ = random ?? new Random();
+        private readonly MyInventory inventory_ = new();
     }
 }

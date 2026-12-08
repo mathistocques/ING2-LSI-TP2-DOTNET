@@ -1,6 +1,7 @@
 using Labyrinth;
 using Labyrinth.Build;
 using Labyrinth.Crawl;
+using Labyrinth.Items;
 using Labyrinth.Tiles;
 
 namespace LabyrinthTest;
@@ -99,5 +100,43 @@ public class ExplorerTest
         Assert.That(positions.Select(e => e.Direction), Is.All.EqualTo(Direction.North));
         Assert.That(directions, Is.Empty);
         Assert.That(crawler.FacingTile, Is.TypeOf<Outside>());
+    }
+
+    [Test]
+    public void GetOutCollectsTheItemsOfVisitedRooms()
+    {
+        var crawler = NewCrawler("""
+            +/+
+            |k|
+            |x|
+            +-+
+            """);
+        var explorer = new Explorer(crawler, new FakeRandom(2));
+
+        explorer.GetOut(1);
+
+        Assert.That(explorer.Inventory.ItemTypes, Is.EqualTo(new[] { typeof(Key) }));
+    }
+
+    [Test]
+    public void GetOutTriesTheCollectedKeysUntilTheDoorOpens()
+    {
+        var crawler = NewCrawler("""
+            +/+
+            |k|
+            |x|
+            +-+
+            """);
+        var explorer = new Explorer(crawler, new FakeRandom(2));
+        explorer.Inventory.MoveItemFrom(new MyInventory(new Key()));
+        var (positions, directions) = Record(explorer);
+
+        explorer.GetOut(10);
+
+        using var all = Assert.EnterMultipleScope();
+        Assert.That(positions.Select(e => (e.X, e.Y)), Is.EqualTo(new[] { (1, 1), (1, 0) }));
+        Assert.That(directions, Is.Empty);
+        Assert.That(crawler.FacingTile, Is.TypeOf<Outside>());
+        Assert.That(explorer.Inventory.ItemTypes, Is.EqualTo(new[] { typeof(Key) }));
     }
 }
