@@ -1,16 +1,13 @@
-﻿using System.Collections.Specialized;
-using System.Diagnostics.CodeAnalysis;
-
-namespace Labyrinth.Items
+﻿namespace Labyrinth.Items
 {
     /// <summary>
     /// Inventory of collectable items for rooms and players.
     /// </summary>
     /// <param name="item">Optional initial item in the inventory.</param>
-    public abstract class Inventory(IEnumerable<ICollectable>? items = null)
+    public abstract class Inventory(ICollectable? item = null)
     {
         /// <summary>
-        /// True if the room has an item, false otherwise.
+        /// True if the inventory contains at least one item, false otherwise.
         /// </summary>
         public bool HasItems => _items.Count > 0;
 
@@ -20,16 +17,14 @@ namespace Labyrinth.Items
         public IEnumerable<Type> ItemTypes => _items.Select(item => item.GetType());
 
         /// <summary>
-        /// Places an item in the inventory, removing it from another one.
+        /// Moves the nth item of another inventory into this one.
         /// </summary>
         /// <param name="from">The inventory from which the item is taken. The item is removed from this inventory.</param>
-        /// <exception cref="InvalidOperationException">Thrown if the room already contains an item (check with <see cref="HasItem"/>).</exception>
+        /// <param name="nth">Index of the item to take in <paramref name="from"/> (the first one by default).</param>
+        /// <exception cref="InvalidOperationException">Thrown if <paramref name="from"/> is empty (check with <see cref="HasItems"/>).</exception>
+        /// <exception cref="ArgumentOutOfRangeException">Thrown if <paramref name="nth"/> is not a valid index in <paramref name="from"/>.</exception>
         public void MoveItemFrom(Inventory from, int nth = 0)
-        { 
-            if (HasItems)
-            {
-                throw new InvalidOperationException("The Inventory is empty");
-            }
+        {
             if (!from.HasItems)
             {
                 throw new InvalidOperationException("No item to take from the source inventory");
@@ -42,6 +37,6 @@ namespace Labyrinth.Items
             from._items.RemoveAt(nth);
         }
 
-        protected List<ICollectable> _items = items?.ToList() ?? [];
+        protected readonly List<ICollectable> _items = item is null ? [] : [item];
     }
 }

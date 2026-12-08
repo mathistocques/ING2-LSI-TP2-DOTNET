@@ -209,7 +209,7 @@ public class LabyrinthCrawlerTest
         var test = laby.NewCrawler();
         var inventory = test.Walk();
 
-        Assert.That(inventory.HasItem, Is.True);
+        Assert.That(inventory.HasItems, Is.True);
         
     }
 
