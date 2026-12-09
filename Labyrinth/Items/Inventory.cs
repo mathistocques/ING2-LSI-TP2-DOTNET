@@ -19,7 +19,7 @@
         /// <summary>
         /// Moves the nth item of another inventory into this one.
         /// </summary>
-        /// <param name="from">The inventory from which the item is taken. The item is removed from this inventory.</param>
+        /// <param name="from">The inventory from which the item is taken. The item is removed from <paramref name="from"/>.</param>
         /// <param name="nth">Index of the item to take in <paramref name="from"/> (the first one by default).</param>
         /// <exception cref="InvalidOperationException">Thrown if <paramref name="from"/> is empty (check with <see cref="HasItems"/>).</exception>
         /// <exception cref="ArgumentOutOfRangeException">Thrown if <paramref name="nth"/> is not a valid index in <paramref name="from"/>.</exception>
@@ -33,7 +33,7 @@
             {
                 throw new ArgumentOutOfRangeException(nameof(nth));
             }
-            _items?.Add(from._items.ElementAt(nth));
+            _items.Add(from._items.ElementAt(nth));
             from._items.RemoveAt(nth);
         }
 
