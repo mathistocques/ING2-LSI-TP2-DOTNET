@@ -8,7 +8,7 @@ namespace Labyrinth.Items
         /// <summary>
         /// Creates a treasure.
         /// </summary>
-        /// <param name="name">Name of the treasure (e.g. "Rubis", "Couronne").</param>
+        /// <param name="name">Name of the treasure (e.g. "Gold", "Crown").</param>
         /// <param name="value">Value in gold coins, strictly positive.</param>
         /// <param name="rarity">Rarity of the treasure.</param>
         /// <exception cref="ArgumentException"><paramref name="name"/> is empty or <paramref name="value"/> is negative or zero.</exception>
