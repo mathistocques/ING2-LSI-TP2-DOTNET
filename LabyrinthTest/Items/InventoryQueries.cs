@@ -306,4 +306,88 @@ public class InventoryQueries
         Assert.That(joined, Is.EqualTo(string.Join(", ", names)));
     }
     #endregion
+
+    #region Groupement
+    [Test]
+    public void TreasureCountByRarity()
+    {
+        var groups = inventory_.Items
+            .OfType<Treasure>()
+            .GroupBy(t => t.Rarity)
+            .Select(g => new { Rarity = g.Key, Count = g.Count() });
+
+        TestContext.Out.WriteLine(string.Join(Environment.NewLine, groups.Select(g => $"{g.Rarity} : {g.Count}")));
+
+        Assert.That(groups, Is.EqualTo(new[]
+        {
+            new { Rarity = TreasureRarity.Common, Count = 1 },
+            new { Rarity = TreasureRarity.Rare, Count = 2 },
+            new { Rarity = TreasureRarity.Legendary, Count = 2 }
+        }));
+    }
+
+    [Test]
+    public void MaxPowerByPotionKind()
+    {
+        inventory_.MoveItemFrom(new MyInventory(new Potion(PotionKind.Healing, power: 8)));
+
+        var maxPowers = inventory_.Items
+            .OfType<Potion>()
+            .ToLookup(p => p.Kind)
+            .Select(g => new { Kind = g.Key, MaxPower = g.Max(p => p.Power) });
+
+        Assert.That(maxPowers, Is.EqualTo(new[]
+        {
+            new { Kind = PotionKind.Healing, MaxPower = 8 },
+            new { Kind = PotionKind.Strength, MaxPower = 7 },
+            new { Kind = PotionKind.Speed, MaxPower = 4 },
+            new { Kind = PotionKind.Poison, MaxPower = 9 }
+        }));
+    }
+
+    [Test]
+    public void ItemCountByType()
+    {
+        Dictionary<Type, int> counts = inventory_.Items
+            .GroupBy(i => i.GetType())
+            .ToDictionary(g => g.Key, g => g.Count());
+
+        Assert.That(counts, Is.EqualTo(new Dictionary<Type, int>
+        {
+            [typeof(Treasure)] = 5,
+            [typeof(Potion)] = 4,
+            [typeof(Weapon)] = 3,
+            [typeof(Key)] = 2
+        }));
+    }
+
+    [Test]
+    public void TreasureNamesAppearingSeveralTimes()
+    {
+        var names = inventory_.Items
+            .OfType<Treasure>()
+            .GroupBy(t => t.Name)
+            .Where(g => g.Count() > 1)
+            .Select(g => g.Key);
+
+        Assert.That(names, Is.EqualTo(new[] { "Gold" }));
+    }
+
+    [Test]
+    public void TotalValueByRarityDescending()
+    {
+        var totals = inventory_.Items
+            .OfType<Treasure>()
+            .GroupBy(t => t.Rarity)
+            .Select(g => new { Rarity = g.Key, Total = g.Sum(t => t.Value) })
+            .OrderByDescending(g => g.Total);
+
+        Assert.That(totals, Is.EqualTo(new[]
+        {
+            new { Rarity = TreasureRarity.Legendary, Total = 1100 },
+            new { Rarity = TreasureRarity.Rare, Total = 400 },
+            new { Rarity = TreasureRarity.Common, Total = 1 }
+        }));
+    }
+    #endregion
 }
