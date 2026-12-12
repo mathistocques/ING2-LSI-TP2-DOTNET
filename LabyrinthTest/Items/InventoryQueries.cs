@@ -101,4 +101,59 @@ public class InventoryQueries
         Assert.That(potions.Select(p => p.Kind), Is.EqualTo(new[] { PotionKind.Healing, PotionKind.Speed }));
     }
     #endregion
+
+    #region Projection
+    [Test]
+    public void TreasureNames()
+    {
+        var names = inventory_.Items
+            .OfType<Treasure>()
+            .Select(t => t.Name);
+
+        Assert.That(names, Is.EqualTo(new[] { "Dust", "Gold", "Gold", "Crown", "Diamant" }));
+    }
+
+    [Test]
+    public void LegendaryTreasuresNameAndValue()
+    {
+        var legendaries = inventory_.Items
+            .OfType<Treasure>()
+            .Where(t => t.Rarity == TreasureRarity.Legendary)
+            .Select(t => new { t.Name, t.Value });
+
+        Assert.That(legendaries, Is.EqualTo(new[]
+        {
+            new { Name = "Crown", Value = 500 },
+            new { Name = "Diamant", Value = 600 }
+        }));
+    }
+
+    [Test]
+    public void AllItemsOfSeveralInventories()
+    {
+        var treasure = new Treasure("Silver", 50, TreasureRarity.Common);
+        var potion = new Potion(PotionKind.Healing, power: 1);
+        var key = new Key();
+        var inventories = new List<MyInventory>
+        {
+            NewInventory(treasure, potion),
+            NewInventory(),
+            NewInventory(key)
+        };
+
+        var items = inventories.SelectMany(i => i.Items);
+
+        Assert.That(items, Is.EqualTo(new ICollectable[] { treasure, potion, key }));
+    }
+
+    [Test]
+    public void DistinctItemTypeNames()
+    {
+        var typeNames = inventory_.ItemTypes
+            .Select(t => t.Name)
+            .Distinct();
+
+        Assert.That(typeNames, Is.EqualTo(new[] { "Treasure", "Potion", "Weapon", "Key" }));
+    }
+    #endregion
 }
