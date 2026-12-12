@@ -61,4 +61,44 @@ public class InventoryQueries
 
         Assert.That(inventory_.Items.OfType<Key>().Count(), Is.EqualTo(2));
     }
+
+    #region Filtrage
+    [Test]
+    public void AllTreasures()
+    {
+        var treasures = inventory_.Items.OfType<Treasure>();
+
+        Assert.That(treasures.Select(t => t.Value), Is.EqualTo(new[] { 1, 100, 300, 500, 600 }));
+    }
+
+    [Test]
+    public void TreasuresWorthMoreThan100()
+    {
+        var treasures = inventory_.Items
+            .OfType<Treasure>()
+            .Where(t => t.Value > 100);
+
+        Assert.That(treasures.Select(t => t.Value), Is.EqualTo(new[] { 300, 500, 600 }));
+    }
+
+    [Test]
+    public void UnbrokenWeaponsLighterThan5Kg()
+    {
+        var weapons = inventory_.Items
+            .OfType<Weapon>()
+            .Where(w => !w.IsBroken && w.Weight < 5);
+
+        Assert.That(weapons.Select(w => w.Name), Is.EqualTo(new[] { "Sword" }));
+    }
+
+    [Test]
+    public void BeneficialPotionsWithAtLeast2Doses()
+    {
+        var potions = inventory_.Items
+            .OfType<Potion>()
+            .Where(p => !p.IsHarmful && p.Doses >= 2);
+
+        Assert.That(potions.Select(p => p.Kind), Is.EqualTo(new[] { PotionKind.Healing, PotionKind.Speed }));
+    }
+    #endregion
 }
