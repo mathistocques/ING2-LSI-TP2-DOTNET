@@ -47,7 +47,9 @@ namespace Labyrinth {
             }
         }
 
-        private void TryToOpen(Door door) => Enumerable.Range(0, inventory_.Items.Count()).Any(_ => door.Open(inventory_));
+        private void TryToOpen(Door door) =>
+            inventory_.Items.OfType<Key>().ToList()
+                .Any(key => door.Open(inventory_, inventory_.Items.ToList().IndexOf(key)));
 
         private CrawlingEventArgs CurrentState() =>
             new(crawler.X, crawler.Y, (Direction)crawler.Direction.Clone());

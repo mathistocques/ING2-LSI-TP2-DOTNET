@@ -25,17 +25,19 @@ namespace Labyrinth.Tiles
         /// <summary>
         /// Opens the door with the provided key.
         /// </summary>
-        /// <param name="keySource">Inventory whose first item is tried as the key of the door.</param>
+        /// <param name="keySource">Inventory containing the key to try.</param>
+        /// <param name="nth">Index of the key to try in <paramref name="keySource"/> (the first item by default).</param>
         /// <returns>True if the key opens the door, false otherwise.</returns>
-        /// <remarks>The key is removed from the inventory only if it opens the door.</remarks>
+        /// <remarks>The key is removed from the inventory only if it opens the door, otherwise it is put back at the end.</remarks>
         /// <exception cref="InvalidOperationException">The door is already opened (check with <see cref="IsOpened"/>) or <paramref name="keySource"/> is empty.</exception>
-        public bool Open(Inventory keySource)
+        /// <exception cref="ArgumentOutOfRangeException"><paramref name="nth"/> is not a valid index in <paramref name="keySource"/>.</exception>
+        public bool Open(Inventory keySource, int nth = 0)
         {
             if (IsOpened)
             {
                 throw new InvalidOperationException("Door is already unlocked.");
             }
-            LocalInventory.MoveItemFrom(keySource);
+            LocalInventory.MoveItemFrom(keySource, nth);
             if (LocalInventory.Items.First() != _key)
             {
                 keySource.MoveItemFrom(LocalInventory);

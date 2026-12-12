@@ -111,11 +111,12 @@ public class ExplorerTest
             |x|
             +-+
             """);
+        crawler.FacingTile.Pass().MoveItemFrom(new MyInventory(new Treasure("Gold", 100, TreasureRarity.Rare)));
         var explorer = new Explorer(crawler, new FakeRandom(2));
 
         explorer.GetOut(1);
 
-        Assert.That(explorer.Inventory.ItemTypes, Is.EqualTo(new[] { typeof(Key) }));
+        Assert.That(explorer.Inventory.ItemTypes, Is.EqualTo(new[] { typeof(Key), typeof(Treasure) }));
     }
 
     [Test]
@@ -128,6 +129,7 @@ public class ExplorerTest
             +-+
             """);
         var explorer = new Explorer(crawler, new FakeRandom(2));
+        explorer.Inventory.MoveItemFrom(new MyInventory(new Treasure("Gold", 100, TreasureRarity.Rare)));
         explorer.Inventory.MoveItemFrom(new MyInventory(new Key()));
         var (positions, directions) = Record(explorer);
 
@@ -137,6 +139,6 @@ public class ExplorerTest
         Assert.That(positions.Select(e => (e.X, e.Y)), Is.EqualTo(new[] { (1, 1), (1, 0) }));
         Assert.That(directions, Is.Empty);
         Assert.That(crawler.FacingTile, Is.TypeOf<Outside>());
-        Assert.That(explorer.Inventory.ItemTypes, Is.EqualTo(new[] { typeof(Key) }));
+        Assert.That(explorer.Inventory.ItemTypes, Is.EqualTo(new[] { typeof(Treasure), typeof(Key) }));
     }
 }
