@@ -156,4 +156,67 @@ public class InventoryQueries
         Assert.That(typeNames, Is.EqualTo(new[] { "Treasure", "Potion", "Weapon", "Key" }));
     }
     #endregion
+
+    #region Tri
+    [Test]
+    public void TreasuresByDescendingValue()
+    {
+        var treasures = inventory_.Items
+            .OfType<Treasure>()
+            .OrderByDescending(t => t.Value);
+
+        Assert.That(treasures.Select(t => t.Value), Is.EqualTo(new[] { 600, 500, 300, 100, 1 }));
+    }
+
+    [Test]
+    public void TreasuresByRarityThenName()
+    {
+        inventory_.MoveItemFrom(new MyInventory(new Treasure("Bronze", 20, TreasureRarity.Common)));
+
+        var treasures = inventory_.Items
+            .OfType<Treasure>()
+            .OrderBy(t => t.Rarity)
+            .ThenBy(t => t.Name);
+
+        Assert.That(treasures.Select(t => t.Name),
+            Is.EqualTo(new[] { "Bronze", "Dust", "Gold", "Gold", "Crown", "Diamant" }));
+    }
+
+    [Test]
+    public void WeaponsByDescendingDamageThenDurability()
+    {
+        inventory_.MoveItemFrom(new MyInventory(new Weapon("Axe", damage: 12, durability: 3, weight: 4)));
+
+        var weapons = inventory_.Items
+            .OfType<Weapon>()
+            .OrderByDescending(w => w.Damage)
+            .ThenBy(w => w.Durability);
+
+        Assert.That(weapons.Select(w => w.Name),
+            Is.EqualTo(new[] { "KungFuGloves", "Pistol", "Axe", "Sword" }));
+    }
+
+    [Test]
+    public void ThreeMostValuableTreasures()
+    {
+        var treasures = inventory_.Items
+            .OfType<Treasure>()
+            .OrderByDescending(t => t.Value)
+            .Take(3);
+
+        Assert.That(treasures.Select(t => t.Value), Is.EqualTo(new[] { 600, 500, 300 }));
+    }
+
+    [Test]
+    public void SecondLightestWeapon()
+    {
+        var weapon = inventory_.Items
+            .OfType<Weapon>()
+            .OrderBy(w => w.Weight)
+            .Skip(1)
+            .First();
+
+        Assert.That(weapon.Name, Is.EqualTo("Sword"));
+    }
+    #endregion
 }
