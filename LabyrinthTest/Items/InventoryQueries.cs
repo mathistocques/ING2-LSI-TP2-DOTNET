@@ -219,4 +219,91 @@ public class InventoryQueries
         Assert.That(weapon.Name, Is.EqualTo("Sword"));
     }
     #endregion
+
+    #region Agregation
+    [Test]
+    public void ItemCountByCategory()
+    {
+        var treasureCount = inventory_.Items.OfType<Treasure>().Count();
+        var potionCount = inventory_.Items.OfType<Potion>().Count();
+        var weaponCount = inventory_.Items.OfType<Weapon>().Count();
+
+        using var all = Assert.EnterMultipleScope();
+        Assert.That(treasureCount, Is.EqualTo(5));
+        Assert.That(potionCount, Is.EqualTo(4));
+        Assert.That(weaponCount, Is.EqualTo(3));
+    }
+
+    [Test]
+    public void TotalTreasureValue()
+    {
+        var total = inventory_.Items
+            .OfType<Treasure>()
+            .Sum(t => t.Value);
+
+        Assert.That(total, Is.EqualTo(1501));
+    }
+
+    private static double AverageCommonTreasureValue(MyInventory inventory) =>
+        inventory.Items
+            .OfType<Treasure>()
+            .Where(t => t.Rarity == TreasureRarity.Common)
+            .Select(t => t.Value)
+            .DefaultIfEmpty(0)
+            .Average();
+
+    [Test]
+    public void AverageValueOfCommonTreasures()
+    {
+        inventory_.MoveItemFrom(new MyInventory(new Treasure("Bronze", 20, TreasureRarity.Common)));
+
+        Assert.That(AverageCommonTreasureValue(inventory_), Is.EqualTo(10.5));
+    }
+
+    [Test]
+    public void AverageValueIsZeroWithoutCommonTreasure()
+    {
+        var inventory = NewInventory(new Treasure("Crown", 500, TreasureRarity.Legendary));
+
+        Assert.That(AverageCommonTreasureValue(inventory), Is.Zero);
+    }
+
+    [Test]
+    public void HeaviestWeightAndLeastDamagedWeapon()
+    {
+        var weapons = inventory_.Items.OfType<Weapon>();
+
+        var maxWeight = weapons.Max(w => w.Weight);
+        var leastDamaged = weapons.MaxBy(w => w.Durability)?.Name;
+
+        using var all = Assert.EnterMultipleScope();
+        Assert.That(maxWeight, Is.EqualTo(5));
+        Assert.That(leastDamaged, Is.EqualTo("Sword"));
+    }
+
+    [Test]
+    public void TotalDosesOfBeneficialPotions()
+    {
+        var doses = inventory_.Items
+            .OfType<Potion>()
+            .Where(p => !p.IsHarmful)
+            .Sum(p => p.Doses);
+
+        Assert.That(doses, Is.EqualTo(6));
+    }
+
+    [Test]
+    public void TreasureNamesJoinedWithAggregate()
+    {
+        var names = inventory_.Items
+            .OfType<Treasure>()
+            .Select(t => t.Name);
+
+        var joined = names.Aggregate((result, name) => $"{result}, {name}");
+
+        using var all = Assert.EnterMultipleScope();
+        Assert.That(joined, Is.EqualTo("Dust, Gold, Gold, Crown, Diamant"));
+        Assert.That(joined, Is.EqualTo(string.Join(", ", names)));
+    }
+    #endregion
 }
