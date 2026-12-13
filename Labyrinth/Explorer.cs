@@ -32,6 +32,7 @@ namespace Labyrinth {
                         break;
                     case 2:
                         var tileInventory = crawler.Walk();
+                        // pas les portes, sinon on reprend la clé et elle se referme
                         if (facingTile is Room) {
                             Collect(tileInventory);
                         }
@@ -47,6 +48,7 @@ namespace Labyrinth {
             }
         }
 
+        // copie + IndexOf car Open remet les mauvaises clés à la fin (les index bougent)
         private void TryToOpen(Door door) =>
             inventory_.Items.OfType<Key>().ToList()
                 .Any(key => door.Open(inventory_, inventory_.Items.ToList().IndexOf(key)));
