@@ -4,13 +4,33 @@ using Labyrinth.Tiles;
 
 namespace Labyrinth {
 
+    /// <summary>
+    /// Explorer moving randomly in the labyrinth to get out of it.
+    /// </summary>
+    /// <param name="crawler">Crawler used to move in the labyrinth.</param>
+    /// <param name="random">Random generator for the moves (a new one by default).</param>
     public class Explorer(ICrawler crawler, Random? random = null) {
 
+        /// <summary>
+        /// Raised after each walk.
+        /// </summary>
         public event EventHandler<CrawlingEventArgs>? PositionChanged;
 
+        /// <summary>
+        /// Raised after each turn.
+        /// </summary>
         public event EventHandler<CrawlingEventArgs>? DirectionChanged;
+
+        /// <summary>
+        /// Items collected by the explorer.
+        /// </summary>
         public Inventory Inventory => inventory_;
 
+        /// <summary>
+        /// Moves randomly until facing the outside, collecting the items of the visited rooms
+        /// and trying the collected keys on locked doors.
+        /// </summary>
+        /// <param name="maxNumberOfMovement">Maximum number of turns and walks.</param>
         public void GetOut(int maxNumberOfMovement) {
             for (int movement = 0; movement < maxNumberOfMovement; movement++) {
                 var facingTile = crawler.FacingTile;
